@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hemogram · Cep">
+<title>Hemogram · Cep — Tam Kan Sayımı</title>
+<meta name="description" content="Yaşa göre tam kan sayımı: eritrosit, lökosit ve trombosit serileri tek ekranda, türetilmiş indeksler ve seriler arası patern ile.">
+<meta name="theme-color" content="#7A1B2E">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hemogram · Cep — Tam Kan Sayımı">
+<meta property="og:description" content="Üç seri tek ekranda, türetilmiş indeksler ve seriler arası patern.">
+<meta property="og:image" content="assets/kapak.png">
+<style>
+  :root{
+    --bg:#F2EFEF; --card:#FFFFFF;
+    --ink:#25181A; --ink-soft:#6B5A5C; --ink-faint:#9A8B8D;
+    --line:#E8E0E1;
+    --accent:#7A1B2E; --accent-soft:#7A1B2E10;
+    --lo:#B02A37; --lo-bg:#FBEAEC;
+    --hi:#8A5A12; --hi-bg:#FAF2E4;
+    --ok:#1F6B4B; --ok-bg:#E8F3ED;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+  .wrap{max-width:500px;margin:0 auto;padding:16px 13px 46px;}
+
+  header{margin:6px 4px 14px;}
+  .kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px;}
+  .sub{font-size:12.5px;color:var(--ink-soft);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px;
+    box-shadow:0 1px 2px rgba(37,24,26,.05);}
+  .cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:9px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;}
+
+  .agerow{display:flex;gap:9px;align-items:stretch;}
+  .agenum{flex:1;min-width:0;}
+  .agenum input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:11px;background:#FCFAFA;
+    font-family:var(--mono);font-size:22px;font-weight:600;color:var(--ink);text-align:center;padding:0 6px;outline:none;transition:border-color .12s;}
+  .agenum input:focus{border-color:var(--accent);}
+  .agenum input:disabled{background:#F4F0F0;color:#C2B6B7;}
+  .seg{display:inline-flex;background:#EDE7E8;border-radius:11px;padding:3px;gap:2px;}
+  .seg button{border:0;background:transparent;color:var(--ink-soft);font-family:var(--sans);font-weight:600;
+    font-size:13.5px;padding:0 12px;min-height:42px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .12s;}
+  .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(37,24,26,.14);}
+  .seg.sm button{min-height:34px;font-size:12.5px;padding:0 11px;}
+  .seg.off{opacity:.42;}
+  .optrow{margin-top:10px;display:flex;align-items:center;gap:9px;}
+  .optrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none;}
+  .optrow label{font-size:13.5px;color:var(--ink-soft);font-weight:500;cursor:pointer;}
+  .sexrow{margin-top:10px;display:flex;align-items:center;gap:10px;justify-content:space-between;}
+  .sexrow .lbl{font-size:13.5px;color:var(--ink-soft);font-weight:500;}
+  .band{margin-top:10px;font-size:12.5px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;min-height:18px;}
+  .band b{color:var(--accent);font-weight:700;}
+  .band .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;}
+  .band .cov{color:var(--ink-faint);}
+
+  .grouphead{font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--accent);margin:2px 0 4px;
+    display:flex;align-items:center;gap:7px;}
+  .grouphead .gd{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+
+  .row{display:flex;align-items:center;gap:10px;padding:9px 0 9px 10px;border-top:1px solid var(--line);
+    border-left:3px solid transparent;margin-left:-3px;border-radius:2px;}
+  .row:first-of-type{border-top:0;}
+  .row.lo{border-left-color:var(--lo);} .row.hi{border-left-color:var(--hi);} .row.ok{border-left-color:var(--ok);}
+  .rleft{flex:1;min-width:0;}
+  .rname{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+  .rname .ab{font-size:15px;font-weight:700;letter-spacing:-.01em;}
+  .rname .unit{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent);
+    background:var(--accent-soft);border:1px solid #7A1B2E22;border-radius:16px;padding:1px 6px;white-space:nowrap;}
+  .rref{font-size:11px;color:var(--ink-faint);margin-top:2px;line-height:1.4;}
+  .rref .n{font-family:var(--mono);color:var(--ink-soft);font-weight:600;}
+  .rin{width:82px;flex:none;}
+  .rin input{width:100%;height:40px;border:1.5px solid var(--line);border-radius:10px;background:#FCFAFA;
+    font-family:var(--mono);font-size:16px;font-weight:600;text-align:center;color:var(--ink);outline:none;transition:border-color .12s;}
+  .rin input:focus{border-color:var(--accent);}
+  .rin input::placeholder{color:#CFC4C5;font-weight:500;font-size:12px;}
+  .rflag{width:74px;flex:none;text-align:right;}
+  .flag{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:16px;white-space:nowrap;display:inline-block;}
+  .flag.ok{color:var(--ok);background:var(--ok-bg);}
+  .flag.lo{color:var(--lo);background:var(--lo-bg);}
+  .flag.hi{color:var(--hi);background:var(--hi-bg);}
+  .flag.na{color:var(--ink-faint);background:#F3EFEF;}
+
+  .modehint{font-size:11px;color:var(--ink-faint);margin-top:8px;line-height:1.4;}
+  .conv{font-family:var(--mono);color:var(--accent);font-weight:600;}
+
+  .derv .cap{color:var(--accent);}
+  .ditem{padding:12px 0;border-top:1px solid var(--line);}
+  .ditem:first-of-type{border-top:0;padding-top:2px;}
+  .dtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .dname{font-size:14px;font-weight:700;}
+  .dval{font-family:var(--mono);font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap;text-align:right;}
+  .dval.lo{color:var(--lo);} .dval.hi{color:var(--hi);} .dval.ok{color:var(--ok);}
+  .dread{font-size:12.5px;margin-top:5px;font-weight:700;}
+  .dread.lo{color:var(--lo);} .dread.ok{color:var(--ok);} .dread.mid{color:var(--hi);}
+  .dsub{font-size:11.5px;color:var(--ink-faint);margin-top:5px;line-height:1.55;}
+  .dsub b{color:var(--ink-soft);}
+  .dempty{font-size:12.5px;color:var(--ink-faint);font-style:italic;line-height:1.55;}
+
+  /* Bessman ızgara */
+  .bess{margin-top:9px;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:11px;}
+  .bessrow{display:flex;}
+  .besscell{flex:1;padding:6px 7px;border-right:1px solid var(--line);border-top:1px solid var(--line);line-height:1.35;}
+  .bessrow:first-child .besscell{border-top:0;background:#FBF7F7;font-weight:700;color:var(--ink-soft);text-align:center;}
+  .besscell:first-child{flex:.7;background:#FBF7F7;font-weight:700;color:var(--ink-soft);}
+  .besscell:last-child{border-right:0;}
+  .besscell.on{background:var(--accent);color:#fff;font-weight:700;}
+  .besscell.on b{color:#fff;}
+
+  .patt{border-radius:10px;padding:10px 12px;margin-top:9px;font-size:12.5px;line-height:1.55;}
+  .patt.red{color:var(--lo);background:var(--lo-bg);border:1px solid #B02A3733;}
+  .patt.amber{color:var(--hi);background:var(--hi-bg);border:1px solid #8A5A1233;}
+  .patt.note{color:var(--ink-soft);background:#F4F0F0;border:1px solid var(--line);}
+  .patt b{font-weight:800;}
+  .patt .ttl{display:block;font-weight:800;margin-bottom:3px;}
+
+  .banner{font-size:11.5px;line-height:1.5;color:var(--accent);background:var(--accent-soft);border:1px solid #7A1B2E22;
+    border-radius:10px;padding:9px 11px;margin-bottom:11px;}
+
+  footer{margin:16px 4px 0;font-size:10.5px;color:var(--ink-faint);line-height:1.6;}
+  footer b{color:var(--ink-soft);}
+  footer hr{border:0;border-top:1px solid var(--line);margin:9px 0;}
+  .smline{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);margin:11px 0 5px;}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;}
+  .fchip{border:1.5px solid var(--line);background:#FCFAFA;color:var(--ink-soft);font-family:var(--sans);
+    font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:18px;cursor:pointer;transition:all .12s;}
+  .fchip.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(122,27,46,.28);}
+  .fchip:active{transform:scale(.97);}
+  .fchip:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .smhint{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border:1px solid #7A1B2E22;
+    border-radius:9px;padding:9px 11px;margin-bottom:2px;line-height:1.5;}
+  .smhint b{font-weight:700;}
+  .smddx{margin-top:11px;}
+  .smddx .it{padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;}
+  .smddx .it:first-child{border-top:0;}
+  .smddx .it b{color:var(--accent);font-weight:700;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Pediatri · Hematoloji</div>
+    <h1>Hemogram</h1>
+    <div class="sub">Tam kan sayımı — üç seri, indeksler ve patern</div>
+  </header>
+
+  <div class="card">
+    <div class="cap">Yaş</div>
+    <div class="agerow">
+      <div class="agenum"><input id="age" type="text" inputmode="decimal" placeholder="—" autocomplete="off" aria-label="Yaş"></div>
+      <div class="seg" id="ageUnit">
+        <button type="button" data-u="gun">Gün</button>
+        <button type="button" data-u="ay">Ay</button>
+        <button type="button" data-u="yil" class="on">Yıl</button>
+      </div>
+    </div>
+    <div class="optrow"><input type="checkbox" id="cord"><label for="cord">Kordon kanı / doğum</label></div>
+    <div class="sexrow"><span class="lbl" id="sexLbl">Cinsiyet</span>
+      <div class="seg" id="sex"><button type="button" data-s="k">Kız</button><button type="button" data-s="e" class="on">Erkek</button></div>
+    </div>
+    <div class="band" id="band"><span class="dot" style="opacity:0"></span>Yaş gir — tüm seriler bu yaşa göre değerlendirilir</div>
+  </div>
+
+  <div class="banner">Değerleri gir; her satır yaşa göre işaretlenir, altta türetilmiş indeksler ve seriler arası patern çıkar. Ondalık için virgül ya da nokta.</div>
+
+  <div class="card">
+    <div class="grouphead"><span class="gd"></span>Eritrosit serisi</div>
+    <div id="gRBC"></div>
+  </div>
+
+  <div class="card">
+    <div class="grouphead"><span class="gd"></span>Lökosit serisi</div>
+    <div class="cap" style="margin:8px 0 2px"><span>Formül giriş biçimi</span>
+      <div class="seg sm" id="mode"><button type="button" data-m="abs" class="on">Mutlak</button><button type="button" data-m="pct">Yüzde</button></div>
+    </div>
+    <div id="gWBC"></div>
+    <div class="modehint" id="modeHint"></div>
+  </div>
+
+  <div class="card">
+    <div class="grouphead"><span class="gd"></span>Trombosit serisi</div>
+    <div id="gPLT"></div>
+  </div>
+
+  <div class="card">
+    <div class="grouphead"><span class="gd"></span>Periferik yayma</div>
+    <div class="smhint" id="smHint"></div>
+    <div id="smChips"></div>
+    <div class="smddx" id="smDdx"></div>
+  </div>
+
+  <div class="card derv">
+    <div class="cap">Türetilmiş indeksler</div>
+    <div id="derv"></div>
+  </div>
+
+  <div class="card derv">
+    <div class="cap">Seriler arası patern</div>
+    <div id="patt"></div>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+"use strict";
+const D=30.4375;
+
+/* ===== ERİTROSİT — Dallman Tablo A1.8 · [ortalama, alt sınır] ===== */
+const RBC_ROWS=[
+ {k:"hb",ab:"Hb",unit:"g/dL",src:"band"},
+ {k:"hct",ab:"Hct",unit:"%",src:"band"},
+ {k:"rbc",ab:"RBC",unit:"×10¹²/L",src:"band"},
+ {k:"mcv",ab:"MCV",unit:"fL",src:"band"},
+ {k:"mch",ab:"MCH",unit:"pg",src:"band"},
+ {k:"mchc",ab:"MCHC",unit:"g/dL",src:"band"},
+ {k:"rdw",ab:"RDW",unit:"%",src:"flat",lo:11.5,hi:14.5,noteHi:"anizositoz"},
+ {k:"ret",ab:"Retikülosit",unit:"%",src:"band"},
+];
+const RBC_BANDS=[
+ {lbl:"Kordon kanı",cord:true,v:{hb:[16.5,13.5],hct:[51,42],rbc:[4.7,3.9],mcv:[108,98],mch:[34,31],mchc:[33,30],ret:[3.2,1.8]}},
+ {lbl:"1-3 gün",lo:0,hi:4/D,v:{hb:[18.5,14.5],hct:[56,45],rbc:[5.3,4.0],mcv:[108,95],mch:[34,31],mchc:[33,29],ret:[3.0,1.5]}},
+ {cov:"4-10 gün",lbl:"1 hafta",lo:4/D,hi:11/D,v:{hb:[17.5,13.5],hct:[54,42],rbc:[5.1,3.9],mcv:[107,88],mch:[34,28],mchc:[33,28],ret:[0.5,0.1]}},
+ {cov:"11-20 gün",lbl:"2 hafta",lo:11/D,hi:21/D,v:{hb:[16.5,12.5],hct:[51,39],rbc:[4.9,3.6],mcv:[105,86],mch:[34,28],mchc:[33,28],ret:[0.5,0.2]}},
+ {cov:"21 gün - 1,5 ay",lbl:"1 ay",lo:21/D,hi:1.5,v:{hb:[14.0,10.0],hct:[43,31],rbc:[4.2,3.0],mcv:[104,85],mch:[34,28],mchc:[33,29],ret:[0.8,0.4]}},
+ {cov:"1,5-2,5 ay",lbl:"2 ay",lo:1.5,hi:2.5,v:{hb:[11.5,9.0],hct:[35,28],rbc:[3.8,2.7],mcv:[96,77],mch:[30,26],mchc:[33,29],ret:[1.6,0.9]}},
+ {lbl:"3-6 ay",lo:2.5,hi:6,v:{hb:[11.5,9.5],hct:[35,29],rbc:[3.8,3.1],mcv:[91,74],mch:[30,25],mchc:[33,30],ret:[0.7,0.4]}},
+ {lbl:"6 ay - 2 yaş",lo:6,hi:24,v:{hb:[12.0,10.5],hct:[36,33],rbc:[4.5,3.7],mcv:[78,70],mch:[27,23],mchc:[33,30],ret:[1.0,0.2]}},
+ {lbl:"2-6 yaş",lo:24,hi:72,v:{hb:[12.5,11.5],hct:[37,34],rbc:[4.6,3.9],mcv:[81,75],mch:[27,24],mchc:[34,31],ret:[1.0,0.2]}},
+ {lbl:"6-12 yaş",lo:72,hi:144,v:{hb:[13.5,11.5],hct:[40,35],rbc:[4.6,4.0],mcv:[86,77],mch:[29,25],mchc:[34,31],ret:[1.0,0.2]}},
+ {lbl:"12-18 yaş",lo:144,hi:216,sex:{
+   k:{hb:[14.0,12.0],hct:[41,36],rbc:[4.6,4.1],mcv:[90,78],mch:[30,25],mchc:[34,31],ret:[1.0,0.2]},
+   e:{hb:[14.5,13.0],hct:[43,37],rbc:[4.9,4.5],mcv:[88,78],mch:[30,25],mchc:[34,31],ret:[1.0,0.2]}}},
+ {lbl:"18-49 yaş",lo:216,hi:Infinity,sex:{
+   k:{hb:[14.0,12.0],hct:[41,36],rbc:[4.6,4.0],mcv:[90,80],mch:[30,26],mchc:[34,31],ret:[1.0,0.2]},
+   e:{hb:[15.5,13.5],hct:[47,41],rbc:[5.2,4.5],mcv:[90,80],mch:[30,26],mchc:[34,31],ret:[1.0,0.2]}}},
+];
+
+/* ===== LÖKOSİT — Dallman, Rudolph 1977:1178 ===== */
+const WBC_ROWS=[
+ {k:"wbc",ab:"Lökosit",unit:"×10⁹/L",rng:true},
+ {k:"neu",ab:"Nötrofil",unit:"×10⁹/L",rng:true},
+ {k:"lym",ab:"Lenfosit",unit:"×10⁹/L",rng:true},
+ {k:"mono",ab:"Monosit",unit:"×10⁹/L",rng:false},
+ {k:"eos",ab:"Eozinofil",unit:"×10⁹/L",rng:false},
+ {k:"baso",ab:"Bazofil",unit:"×10⁹/L",rng:false,fhi:0.2},
+];
+const WBC_BANDS=[
+ {cov:"0-6 saat",lbl:"Doğum",lo:0,hi:0.25/D,cordOk:true,v:{wbc:[18.1,9.0,30.0],neu:[11.0,6.0,26.0,61],lym:[5.5,2.0,11.0,31],mono:[1.1,6],eos:[0.4,2]}},
+ {cov:"6-18 saat",lbl:"12 saat",lo:0.25/D,hi:0.75/D,v:{wbc:[22.8,13.0,38.0],neu:[15.5,6.0,28.0,68],lym:[5.5,2.0,11.0,24],mono:[1.2,5],eos:[0.5,2]}},
+ {cov:"18 saat - 4 gün",lbl:"24 saat",lo:0.75/D,hi:4/D,v:{wbc:[18.9,9.4,34.0],neu:[11.5,5.0,21.0,61],lym:[5.8,2.0,11.5,31],mono:[1.1,6],eos:[0.5,2]}},
+ {cov:"4-10 gün",lbl:"1 hafta",lo:4/D,hi:10.5/D,v:{wbc:[12.2,5.0,21.0],neu:[5.5,1.5,10.0,45],lym:[5.0,2.0,17.0,41],mono:[1.1,9],eos:[0.5,4]}},
+ {cov:"10-22 gün",lbl:"2 hafta",lo:10.5/D,hi:22.2/D,v:{wbc:[11.4,5.0,20.0],neu:[4.5,1.0,9.5,40],lym:[5.5,2.0,17.0,48],mono:[1.0,9],eos:[0.4,3]}},
+ {cov:"22 gün - 3,5 ay",lbl:"1 ay",lo:22.2/D,hi:3.5,v:{wbc:[10.8,5.0,19.5],neu:[3.8,1.0,9.0,35],lym:[6.0,2.5,16.5,56],mono:[0.7,7],eos:[0.3,3]}},
+ {cov:"3,5-9 ay",lbl:"6 ay",lo:3.5,hi:9,v:{wbc:[11.9,6.0,17.5],neu:[3.8,1.0,8.5,32],lym:[7.3,4.0,13.5,61],mono:[0.6,5],eos:[0.3,3]}},
+ {cov:"9-18 ay",lbl:"1 yaş",lo:9,hi:18,v:{wbc:[11.4,6.0,17.5],neu:[3.5,1.5,8.5,31],lym:[7.0,4.0,10.5,61],mono:[0.6,5],eos:[0.3,3]}},
+ {cov:"18 ay - 3 yaş",lbl:"2 yaş",lo:18,hi:36,v:{wbc:[10.6,6.0,17.0],neu:[3.5,1.5,8.5,33],lym:[6.3,3.0,9.5,59],mono:[0.5,5],eos:[0.3,3]}},
+ {cov:"3-5 yaş",lbl:"4 yaş",lo:36,hi:60,v:{wbc:[9.1,5.5,15.5],neu:[3.8,1.5,8.5,42],lym:[4.5,2.0,8.0,50],mono:[0.5,5],eos:[0.3,3]}},
+ {cov:"5-7 yaş",lbl:"6 yaş",lo:60,hi:84,v:{wbc:[8.5,5.0,14.5],neu:[4.3,1.5,8.0,51],lym:[3.5,1.5,7.0,42],mono:[0.4,5],eos:[0.2,3]}},
+ {cov:"7-9 yaş",lbl:"8 yaş",lo:84,hi:108,v:{wbc:[8.3,4.5,13.5],neu:[4.4,1.5,8.0,53],lym:[3.3,1.5,6.8,39],mono:[0.4,4],eos:[0.2,2]}},
+ {cov:"9-13 yaş",lbl:"10 yaş",lo:108,hi:156,v:{wbc:[8.1,4.5,13.5],neu:[4.4,1.8,8.0,54],lym:[3.1,1.5,6.5,38],mono:[0.4,4],eos:[0.2,2]}},
+ {cov:"13-18,5 yaş",lbl:"16 yaş",lo:156,hi:222,v:{wbc:[7.8,4.5,13.0],neu:[4.4,1.8,8.0,57],lym:[2.8,1.2,5.2,35],mono:[0.4,5],eos:[0.2,3]}},
+ {cov:"18,5 yaş ve üzeri",lbl:"21 yaş",lo:222,hi:Infinity,v:{wbc:[7.4,4.5,11.0],neu:[4.4,1.8,7.7,59],lym:[2.5,1.0,4.8,34],mono:[0.3,4],eos:[0.2,3]}},
+];
+
+/* ===== TROMBOSİT (yaşdan bağımsız pediatrik referans) ===== */
+const PLT_ROWS=[
+ {k:"plt",ab:"Trombosit",unit:"×10⁹/L",src:"flat",lo:150,hi:450},
+ {k:"mpv",ab:"MPV",unit:"fL",src:"flat",lo:7.5,hi:11.5},
+];
+
+/* ===== PERİFERİK YAYMA — bulgu → ilişkili tanılar (deterministik referans) ===== */
+const SMEAR=[
+ {id:"sisto",line:"Eritrosit",lbl:"Şistosit",ddx:"Mikroanjiyopati (HÜS/TTP/DİK), mekanik kapak, yanık, dev hemanjiom (Kasabach-Merritt)"},
+ {id:"sfero",line:"Eritrosit",lbl:"Sferosit",ddx:"Herediter sferositoz, otoimmün hemolitik anemi (AIHA), yenidoğan ABO uyuşmazlığı"},
+ {id:"target",line:"Eritrosit",lbl:"Hedef hücre",ddx:"Talasemi, HbC/hemoglobinopati, karaciğer hastalığı, aspleni, demir eksikliği"},
+ {id:"sickle",line:"Eritrosit",lbl:"Orak hücre",ddx:"Orak hücre hastalığı ve sendromları"},
+ {id:"teardrop",line:"Eritrosit",lbl:"Gözyaşı hücresi",ddx:"Miyelofibrozis, ilik infiltrasyonu, talasemi majör, megaloblastik"},
+ {id:"ellipto",line:"Eritrosit",lbl:"Eliptosit/ovalosit",ddx:"Herediter eliptositoz; ovalosit demir eksikliği/talasemi/megaloblastik anemide"},
+ {id:"acantho",line:"Eritrosit",lbl:"Akantosit",ddx:"Karaciğer hastalığı, abetalipoproteinemi, McLeod fenotipi, post-splenektomi"},
+ {id:"bite",line:"Eritrosit",lbl:"Isırık h. / Heinz",ddx:"G6PD eksikliği, oksidatif hemoliz, anstabil hemoglobin"},
+ {id:"stipple",line:"Eritrosit",lbl:"Bazofilik noktalanma",ddx:"Kurşun zehirlenmesi, talasemi, sideroblastik anemi"},
+ {id:"howell",line:"Eritrosit",lbl:"Howell-Jolly",ddx:"Aspleni/hipospleni, fonksiyonel aspleni (orak hücre), megaloblastik"},
+ {id:"poly",line:"Eritrosit",lbl:"Polikromazi",ddx:"Retikülositoz — aktif eritropoez (hemoliz/kanama yanıtı)"},
+ {id:"nrbc",line:"Eritrosit",lbl:"nRBC (normoblast)",ddx:"Ağır hemoliz, hipoksi, ilik infiltrasyonu, aspleni, yenidoğan — otomatik sayaçta WBC'yi yükseltir, düzeltme gerekir"},
+ {id:"toxic",line:"Lökosit",lbl:"Toksik granülasyon/Döhle",ddx:"Ağır bakteriyel enfeksiyon/sepsis, inflamasyon"},
+ {id:"leftshift",line:"Lökosit",lbl:"Sola kayma (bant/metamyelosit)",ddx:"Enfeksiyon, inflamasyon, reaktif; belirginse lökoeritroblastik/lösemoid"},
+ {id:"hyperseg",line:"Lökosit",lbl:"Hipersegmentasyon",ddx:"Megaloblastik anemi (B12/folat eksikliği), üremi"},
+ {id:"atypical",line:"Lökosit",lbl:"Atipik/reaktif lenfosit",ddx:"Viral enfeksiyon (EBV, CMV, viral hepatit), toksoplazma"},
+ {id:"blast",line:"Lökosit",lbl:"Blast",ddx:"Akut lösemi — acil hematoloji, perifer + kemik iliği"},
+ {id:"auer",line:"Lökosit",lbl:"Auer çubuğu",ddx:"Akut miyeloid lösemi (miyeloid blast göstergesi)"},
+ {id:"smudge",line:"Lökosit",lbl:"Smudge hücresi",ddx:"Viral/fragilite; erişkinde KLL"},
+ {id:"giant",line:"Trombosit",lbl:"Dev trombosit",ddx:"Kalıtsal makrotrombositopeni (Bernard-Soulier, MYH9), ITP, MPN, hızlı yapım"},
+ {id:"clump",line:"Trombosit",lbl:"Trombosit kümelenmesi",ddx:"EDTA'ya bağlı psödotrombositopeni — sitratlı tüple tekrarla"},
+ {id:"rouleaux",line:"Diğer",lbl:"Rulo (rouleaux)",ddx:"Hiperglobulinemi, akut faz/inflamasyon, paraproteinemi"},
+ {id:"agglut",line:"Diğer",lbl:"Aglütinasyon",ddx:"Soğuk aglütinin hastalığı, Mycoplasma, EBV"},
+];
+const smearSel=new Set();
+
+let ageUnit="yil", sex="e", isCord=false, wbcMode="abs";
+const vals={};
+
+const parseNum=s=>{ if(s==null) return NaN; s=String(s).trim().replace(",","."); if(s==="") return NaN;
+                    const v=parseFloat(s); return isFinite(v)?v:NaN; };
+const toMonths=(v,u)=> u==="gun"? v/D : u==="ay"? v : v*12;
+function fmt(n,d){ if(!isFinite(n)) return "—"; const p=Math.pow(10,d===undefined?2:d); return (Math.round(n*p)/p).toString().replace(".",","); }
+function months(){ const a=parseNum(document.getElementById("age").value); return isFinite(a)?toMonths(a,ageUnit):NaN; }
+function pickBand(bands){
+  if(isCord) return bands.find(b=>b.cord||b.cordOk)||null;
+  const m=months(); if(!isFinite(m)) return null;
+  for(const b of bands){ if(!b.cord && m>=b.lo && m<b.hi) return b; }
+  return null;
+}
+const ageMonths=()=> isCord?0:months();
+
+/* ===== iskelet ===== */
+function rowHTML(pfx,r){
+  return `<div class="row" id="row_${pfx}_${r.k}">
+    <div class="rleft"><div class="rname"><span class="ab">${r.ab}</span><span class="unit" id="u_${pfx}_${r.k}">${r.unit}</span></div>
+      <div class="rref" id="ref_${pfx}_${r.k}"></div></div>
+    <div class="rin"><input id="in_${pfx}_${r.k}" type="text" inputmode="decimal" placeholder="değer" autocomplete="off" aria-label="${r.ab}"></div>
+    <div class="rflag"><span class="flag na" id="fl_${pfx}_${r.k}">—</span></div></div>`;
+}
+function build(){
+  document.getElementById("gRBC").innerHTML=RBC_ROWS.map(r=>rowHTML("rbc",r)).join("");
+  document.getElementById("gWBC").innerHTML=WBC_ROWS.map(r=>rowHTML("wbc",r)).join("");
+  document.getElementById("gPLT").innerHTML=PLT_ROWS.map(r=>rowHTML("plt",r)).join("");
+  [["rbc",RBC_ROWS],["wbc",WBC_ROWS],["plt",PLT_ROWS]].forEach(([pfx,rows])=>rows.forEach(r=>{
+    const el=document.getElementById("in_"+pfx+"_"+r.k);
+    el.addEventListener("input",()=>{vals[pfx+"_"+r.k]=el.value; update();});
+  }));
+}
+
+/* ===== yardımcı: sınır & bayrak ===== */
+function setRow(pfx,k,cls,flagTxt,refHTML){
+  const row=document.getElementById("row_"+pfx+"_"+k);
+  const fl=document.getElementById("fl_"+pfx+"_"+k);
+  const ref=document.getElementById("ref_"+pfx+"_"+k);
+  row.className="row"+(cls?" "+cls:"");
+  fl.className="flag "+(cls||"na"); fl.textContent=flagTxt;
+  if(refHTML!==undefined) ref.innerHTML=refHTML;
+}
+
+function update(){
+  const rb=pickBand(RBC_BANDS), wb=pickBand(WBC_BANDS);
+  const sexUsed=!!(rb&&rb.sex);
+  document.getElementById("sex").classList.toggle("off",!sexUsed);
+  document.getElementById("sexLbl").textContent=sexUsed?"Cinsiyet":"Cinsiyet — bu yaşta eritrositte ayrım yok";
+  const bandEl=document.getElementById("band");
+  if(!rb){
+    bandEl.innerHTML=(document.getElementById("age").value.trim()===""&&!isCord)
+      ? '<span class="dot" style="opacity:0"></span>Yaş gir — tüm seriler bu yaşa göre değerlendirilir'
+      : '<span class="dot" style="opacity:0"></span>Bu yaş için eritrosit tablosunda satır yok';
+  } else {
+    const cov=rb.cov?` <span class="cov">(${rb.cov})</span>`:"";
+    bandEl.innerHTML='<span class="dot"></span>Satır: <b>'+rb.lbl+(sexUsed?" · "+(sex==="k"?"Kız":"Erkek"):"")+'</b>'+cov;
+  }
+  updateRBC(rb); updateWBC(wb); updatePLT();
+  renderDerived(rb,wb); renderSmearHint(rb,wb); renderPatterns(rb,wb);
+}
+
+/* eritrosit satırları */
+function rbcLim(band,k){
+  const V=band.sex?band.sex[sex]:band.v; const [mean,low]=V[k]; const sd=(mean-low)/2;
+  return {lo:low,hi:mean+2*sd,mean,hiReal:false};
+}
+function updateRBC(band){
+  for(const r of RBC_ROWS){
+    let lim=null;
+    if(r.src==="flat") lim={lo:r.lo,hi:r.hi,hiReal:true};
+    else if(band) lim=rbcLim(band,r.k);
+    if(!lim){ setRow("rbc",r.k,"","—",""); continue; }
+    const refHTML = r.src==="flat"
+      ? `<span class="n">${fmt(lim.lo)}–${fmt(lim.hi)}</span>`
+      : `alt <span class="n">${fmt(lim.lo)}</span> · ort <span class="n">${fmt(lim.mean)}</span> · üst ~<span class="n">${fmt(lim.hi)}</span>`;
+    const v=parseNum(vals["rbc_"+r.k]);
+    if(!isFinite(v)){ setRow("rbc",r.k,"","—",refHTML); continue; }
+    if(v<lim.lo) setRow("rbc",r.k,"lo","Düşük ↓",refHTML);
+    else if(v>lim.hi) setRow("rbc",r.k,"hi",(r.noteHi?r.noteHi+" ↑":"Yüksek ↑"),refHTML);
+    else setRow("rbc",r.k,"ok","Normal",refHTML);
+  }
+}
+
+/* lökosit satırları (+ % modu) */
+function wbcAbsVal(k,band){
+  const raw=parseNum(vals["wbc_"+k]);
+  if(wbcMode==="pct" && k!=="wbc"){
+    const w=parseNum(vals["wbc_wbc"]); return (isFinite(raw)&&isFinite(w))? raw*w/100 : NaN;
+  }
+  return raw;
+}
+function updateWBC(band){
+  const V=band?band.v:null;
+  for(const r of WBC_ROWS){
+    document.getElementById("u_wbc_"+r.k).textContent=(wbcMode==="pct"&&r.k!=="wbc")?"%":r.unit;
+    if(!V){ setRow("wbc",r.k,"","—",""); continue; }
+    const abs=wbcAbsVal(r.k,band);
+    if(r.rng){
+      const [mean,lo,hi,pc]=V[r.k];
+      const refHTML=`<span class="n">${fmt(lo)}–${fmt(hi)}</span>${pc!==undefined?' · ~%'+pc:''}`;
+      if(!isFinite(abs)){ setRow("wbc",r.k,"","—",refHTML); continue; }
+      const convTxt=(wbcMode==="pct"&&r.k!=="wbc")?` <span class="conv">= ${fmt(abs,2)} ×10⁹/L</span>`:"";
+      if(abs<lo) setRow("wbc",r.k,"lo","Düşük ↓",refHTML+convTxt);
+      else if(abs>hi) setRow("wbc",r.k,"hi","Yüksek ↑",refHTML+convTxt);
+      else setRow("wbc",r.k,"ok","Normal",refHTML+convTxt);
+    } else {
+      const mean=V[r.k]?V[r.k][0]:null;
+      const refHTML=(mean!==null?`ort <span class="n">${fmt(mean)}</span> · `:"")+`<span style="color:var(--ink-faint)">aralık yok</span>`;
+      if(!isFinite(abs)){ setRow("wbc",r.k,"","—",refHTML); continue; }
+      const convTxt=(wbcMode==="pct")?` <span class="conv">= ${fmt(abs,2)} ×10⁹/L</span>`:"";
+      // bazofil: yüksek eşik
+      if(r.fhi && abs>r.fhi) setRow("wbc",r.k,"hi","Yüksek ↑",refHTML+convTxt);
+      else setRow("wbc",r.k,"na","—",refHTML+convTxt);
+    }
+  }
+  document.getElementById("modeHint").innerHTML = wbcMode==="pct"
+    ? "Lökositi mutlak sayı, alt tipleri yüzde gir — mutlak sayılar hesaplanır. Monosit/eozinofil için Dallman aralık vermez; değerlendirme aşağıda mutlak sayı üzerinden."
+    : "Her satır ×10⁹/L. Monosit/eozinofil için Dallman aralık vermez; eozinofili/monositoz aşağıda mutlak sayı üzerinden değerlendirilir.";
+}
+
+/* trombosit satırları */
+function updatePLT(){
+  for(const r of PLT_ROWS){
+    const refHTML=`<span class="n">${fmt(r.lo)}–${fmt(r.hi)}</span>`;
+    const v=parseNum(vals["plt_"+r.k]);
+    if(!isFinite(v)){ setRow("plt",r.k,"","—",refHTML); continue; }
+    if(v<r.lo) setRow("plt",r.k,"lo","Düşük ↓",refHTML);
+    else if(v>r.hi) setRow("plt",r.k,"hi","Yüksek ↑",refHTML);
+    else setRow("plt",r.k,"ok","Normal",refHTML);
+  }
+}
+
+/* ===== TÜRETİLMİŞ ===== */
+function bessCell(mcvCat,rdwHigh){ // 0 mikro,1 normo,2 makro
+  return mcvCat*2 + (rdwHigh?1:0);
+}
+function renderDerived(rbcBand,wbcBand){
+  const el=document.getElementById("derv"); const items=[];
+  const hct=parseNum(vals["rbc_hct"]), ret=parseNum(vals["rbc_ret"]),
+        rbcN=parseNum(vals["rbc_rbc"]), mcv=parseNum(vals["rbc_mcv"]), rdw=parseNum(vals["rbc_rdw"]),
+        hb=parseNum(vals["rbc_hb"]);
+
+  /* mutlak retikülosit */
+  if(isFinite(ret)&&isFinite(rbcN)){
+    const absR=ret/100*rbcN*1000;
+    items.push(`<div class="dtop"><span class="dname">Mutlak retikülosit</span><span class="dval">${fmt(absR,0)} ×10⁹/L</span></div>
+      <div class="dsub">retikülosit% × eritrosit sayısı. Ağır anemide yüzde yükselse de mutlak sayı düşük kalabilir.</div>`);
+  }
+  /* RPI */
+  if(isFinite(ret)&&isFinite(hct)&&rbcBand){
+    const V=rbcBand.sex?rbcBand.sex[sex]:rbcBand.v; const normHct=V.hct[0];
+    const ratio=hct/normHct, corr=ret*ratio;
+    const mf=ratio>=0.87?1.0:ratio>=0.78?1.5:ratio>=0.56?2.0:2.5;
+    const rpi=corr/mf;
+    const rd=rpi>=3?["ok","Yeterli ilik yanıtı — hemoliz ya da kanama yönünde"]:rpi<2?["lo","Yetersiz yanıt — hipoproliferatif yönünde"]:["mid","Sınırda"];
+    items.push(`<div class="dtop"><span class="dname">Retikülosit üretim indeksi</span><span class="dval">${fmt(rpi,1)}</span></div>
+      <div class="dread ${rd[0]}">${rd[1]}</div>
+      <div class="dsub">Düzeltilmiş retikülosit ${fmt(corr,1)}% — Hct ${fmt(hct)} / <b>yaşa uygun ort Hct ${fmt(normHct)}</b>, olgunlaşma faktörü ${fmt(mf,1)}. Payda yaşa uygun ortalamadır (erişkin 45 değil).</div>`);
+  }
+  /* Mentzer */
+  if(isFinite(mcv)&&isFinite(rbcN)&&rbcN>0){
+    const mi=mcv/rbcN; let micro=false;
+    if(rbcBand){ const V=rbcBand.sex?rbcBand.sex[sex]:rbcBand.v; micro=mcv<V.mcv[1]; }
+    const rd=mi<13?["ok","< 13 — talasemi taşıyıcılığı yönünde"]:["mid","> 13 — demir eksikliği yönünde"];
+    items.push(`<div class="dtop"><span class="dname">Mentzer indeksi</span><span class="dval">${fmt(mi,1)}</span></div>
+      <div class="dread ${rd[0]}">${rd[1]}</div>
+      <div class="dsub">MCV / eritrosit sayısı. ${micro?"MCV bu yaş için düşük, indeks yorumlanabilir.":"<b>MCV bu yaş için düşük değil — mikrositoz yoksa Mentzer yorumlanmaz.</b>"} Karma eksiklikte güvenilirliği düşer.</div>`);
+  }
+  /* Bessman (MCV × RDW) */
+  if(isFinite(mcv)&&isFinite(rdw)&&rbcBand){
+    const V=rbcBand.sex?rbcBand.sex[sex]:rbcBand.v; const [mean,low]=V.mcv; const up=mean+ (mean-low);
+    let cat = mcv<low?0 : mcv>up?2 : 1;
+    const rdwHigh = rdw>14.5;
+    const active=bessCell(cat,rdwHigh);
+    const ddx=[
+      "talasemi taşıyıcılığı, kronik hastalık",           // mikro homojen
+      "demir eksikliği, HbH, S-β tal, fragmantasyon",      // mikro heterojen
+      "normal, kronik hastalık, akut kanama, sferositoz",  // normo homojen
+      "erken demir/B12/folat eksikliği, MDS, orak hücre",  // normo heterojen
+      "aplastik anemi, MDS, karaciğer h., hipotiroidi",    // makro homojen
+      "B12/folat eksikliği, immün hemoliz, MDS",           // makro heterojen
+    ];
+    const catN=["Mikrositer","Normositer","Makrositer"][cat];
+    const grid=`<div class="bess"><div class="bessrow"><div class="besscell"></div><div class="besscell">RDW normal</div><div class="besscell">RDW yüksek</div></div>`+
+      [0,1,2].map(c=>`<div class="bessrow"><div class="besscell">${["Mikro","Normo","Makro"][c]}</div>`+
+        [0,1].map(rh=>{const idx=bessCell(c,rh);return `<div class="besscell${idx===active?' on':''}">${ddx[idx]}</div>`;}).join("")+`</div>`).join("")+`</div>`;
+    items.push(`<div class="dtop"><span class="dname">Bessman sınıflaması</span><span class="dval">${catN} · RDW ${rdwHigh?"↑":"N"}</span></div>
+      <div class="dsub">MCV (yaşa göre) × RDW. Vurgulu kutu bu hastanın yeri; ayırıcı tanı çerçevesidir.</div>${grid}`);
+  }
+
+  /* ANC + nötropeni */
+  let neu=wbcAbsVal("neu",wbcBand);
+  if(isFinite(neu)){
+    const anc=neu*1000;
+    const g=anc<500?["lo","Ağır nötropeni","< 500/µL"]:anc<1000?["lo","Orta nötropeni","500-1000/µL"]:anc<1500?["mid","Hafif nötropeni","1000-1500/µL"]:["ok","Nötropeni yok","≥ 1500/µL"];
+    items.push(`<div class="dtop"><span class="dname">ANC</span><span class="dval ${g[0]==='ok'?'ok':g[0]}">${fmt(anc,0)} /µL</span></div>
+      <div class="dread ${g[0]}">${g[1]} · ${g[2]}</div>
+      <div class="dsub">Derece <b>1 yaş üstü</b> içindir; yenidoğan/süt çocuğunda nötrofil satırının yaş aralığına bak. Afrika kökenli: 1000-1500 sağlıklı olabilir.</div>`);
+  }
+  /* mutlak lenfosit + lenfopeni */
+  let lym=wbcAbsVal("lym",wbcBand);
+  if(isFinite(lym)&&wbcBand){
+    const lo=wbcBand.v.lym[1]; const alc=lym*1000;
+    const low=lym<lo; const am=ageMonths();
+    let rd, note="";
+    if(low){ rd=["lo","Lenfopeni — yaş alt sınırının altında"]; }
+    else rd=["ok","Yaşa göre normal"];
+    if(isFinite(am)&&am<12 && alc<2500){ note=" <b>Süt çocuğunda ALC < 2500/µL → SCID/immün yetmezlik ekartasyonu</b> (lenfosit alt grupları, Ig)."; rd=["lo","Süt çocuğunda düşük lenfosit"]; }
+    else if(alc<1500){ note=" ALC < 1500/µL ağır lenfopeni."; }
+    items.push(`<div class="dtop"><span class="dname">Mutlak lenfosit</span><span class="dval ${low?'lo':'ok'}">${fmt(alc,0)} /µL</span></div>
+      <div class="dread ${rd[0]}">${rd[1]}</div><div class="dsub">Yaş alt sınırı ${fmt(lo)} ×10⁹/L.${note}</div>`);
+  }
+  /* mutlak eozinofil + derece */
+  let eos=wbcAbsVal("eos",wbcBand);
+  if(isFinite(eos)){
+    const ae=eos*1000;
+    let rd;
+    if(ae<500) rd=["ok","Normal","< 500/µL"];
+    else if(ae<1500) rd=["mid","Hafif eozinofili","500-1500/µL"];
+    else if(ae<=5000) rd=["mid","Orta eozinofili","1500-5000/µL"];
+    else rd=["lo","Belirgin eozinofili","> 5000/µL"];
+    items.push(`<div class="dtop"><span class="dname">Mutlak eozinofil</span><span class="dval ${rd[0]==='ok'?'ok':rd[0]}">${fmt(ae,0)} /µL</span></div>
+      <div class="dread ${rd[0]}">${rd[1]} · ${rd[2]}</div><div class="dsub">Hipereozinofili ≥ 1500/µL. Ayırıcı: allerji/atopi, parazit, ilaç, malignite, HES.</div>`);
+  }
+  /* mutlak monosit */
+  let mono=wbcAbsVal("mono",wbcBand);
+  if(isFinite(mono)){
+    const amn=mono*1000;
+    const hi = amn>1000;
+    items.push(`<div class="dtop"><span class="dname">Mutlak monosit</span><span class="dval ${hi?'hi':''}">${fmt(amn,0)} /µL</span></div>
+      <div class="dsub">${hi?"<b>Monositoz</b> (genelde > 1000/µL). ":""}Yaşa göre değişir (Dallman aralık vermez). Ayırıcı: iyileşen nötropeni, kronik enfeksiyon (TB), JMML, otoinflamatuar.</div>`);
+  }
+
+  /* trombosit derecelendirme */
+  const plt=parseNum(vals["plt_plt"]), mpv=parseNum(vals["plt_mpv"]);
+  if(isFinite(plt)){
+    let rd;
+    if(plt<20) rd=["lo","Çok ağır trombositopeni","< 20"];
+    else if(plt<50) rd=["lo","Ağır trombositopeni","20-49"];
+    else if(plt<100) rd=["lo","Orta trombositopeni","50-99"];
+    else if(plt<150) rd=["mid","Hafif trombositopeni","100-149"];
+    else if(plt<=450) rd=["ok","Normal","150-450"];
+    else if(plt<=700) rd=["mid","Hafif trombositoz","450-700"];
+    else if(plt<=900) rd=["mid","Orta trombositoz","700-900"];
+    else if(plt<1000) rd=["mid","Ağır trombositoz","900-1000"];
+    else rd=["mid","Ekstrem trombositoz","≥ 1000"];
+    let mpvNote="";
+    if(isFinite(mpv)&&plt<150){ mpvNote = mpv>11.5 ? " MPV yüksek → periferik yıkım/tüketim ya da kalıtsal makrotrombositopeni." : mpv<7.5 ? " MPV düşük → üretim kusuru (ör. Wiskott-Aldrich)." : ""; }
+    items.push(`<div class="dtop"><span class="dname">Trombosit değerlendirmesi</span><span class="dval ${rd[0]==='ok'?'ok':rd[0]==='lo'?'lo':'hi'}">${rd[1]}</span></div>
+      <div class="dsub">${rd[2]} ×10⁹/L.${mpvNote} ${plt>450?"Çocukta trombositoz %99 reaktiftir; ekstrem değer bile reaktifte tromboz riskini artırmaz.":""} ${plt<150?"Önce psödotrombositopeniyi (kümelenme) perifer yaymasıyla dışla.":""}</div>`);
+  }
+
+  el.innerHTML = items.length ? items.map(s=>`<div class="ditem">${s}</div>`).join("") :
+    '<div class="dempty">Değer girdikçe mutlak retikülosit, RPI, Mentzer, Bessman, ANC ve nötropeni, mutlak lenfosit/eozinofil/monosit ve trombosit değerlendirmesi burada çıkar.</div>';
+}
+
+/* ===== SERİLER ARASI PATERN ===== */
+/* klinik durum — hem patern hem yayma ipucu için ortak */
+function clinState(rb,wb){
+  const s={};
+  const hb=parseNum(vals["rbc_hb"]),mcv=parseNum(vals["rbc_mcv"]),mchc=parseNum(vals["rbc_mchc"]),ret=parseNum(vals["rbc_ret"]);
+  const plt=parseNum(vals["plt_plt"]), wbc=parseNum(vals["wbc_wbc"]);
+  const neu=wbcAbsVal("neu",wb), lym=wbcAbsVal("lym",wb);
+  const up=(a,b)=>a+(a-b);
+  if(rb){ const V=rb.sex?rb.sex[sex]:rb.v;
+    if(isFinite(hb)){ s.anemic=hb<V.hb[1]; s.polycyt=hb>up(V.hb[0],V.hb[1]); }
+    if(isFinite(mcv)){ s.micro=mcv<V.mcv[1]; s.macro=mcv>up(V.mcv[0],V.mcv[1]); }
+    if(isFinite(mchc)) s.highMCHC=mchc>up(V.mchc[0],V.mchc[1]);
+    if(isFinite(ret)) s.highRet=ret>up(V.ret[0],V.ret[1]);
+    if(isFinite(lym)&&wb) s.highLym=lym>wb.v.lym[2];
+  }
+  if(isFinite(plt)){ s.thrombocytopenic=plt<150; s.thrombocytosis=plt>450; s.plt=plt; }
+  if(isFinite(neu)) s.neutropenic=neu*1000<1500;
+  if(wb&&isFinite(wbc)){ s.leukocytosis=wbc>wb.v.wbc[2]; s.leukopenia=wbc<wb.v.wbc[1]; }
+  return s;
+}
+
+/* yayma çipleri */
+function renderSmearChips(){
+  const lines=["Eritrosit","Lökosit","Trombosit","Diğer"];
+  let h="";
+  lines.forEach(ln=>{
+    h+=`<div class="smline">${ln} morfolojisi</div><div class="chips2">`;
+    SMEAR.filter(f=>f.line===ln).forEach(f=>{
+      h+=`<button class="fchip${smearSel.has(f.id)?' on':''}" data-f="${f.id}">${f.lbl}</button>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById("smChips").innerHTML=h;
+  document.querySelectorAll("#smChips .fchip").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.f;
+    if(smearSel.has(id)) smearSel.delete(id); else smearSel.add(id);
+    b.classList.toggle("on");
+    renderSmearDdx();
+    renderPatterns(pickBand(RBC_BANDS),pickBand(WBC_BANDS));
+  });
+}
+function renderSmearDdx(){
+  const el=document.getElementById("smDdx");
+  const sel=SMEAR.filter(f=>smearSel.has(f.id));
+  el.innerHTML = sel.length ? sel.map(f=>`<div class="it"><b>${f.lbl}:</b> ${f.ddx}</div>`).join("") : "";
+}
+/* CBC → yaymada neye bak */
+function renderSmearHint(rb,wb){
+  const st=clinState(rb,wb); const looks=[];
+  if(st.micro) looks.push("hedef hücre, bazofilik noktalanma, eliptosit");
+  if(st.macro) looks.push("hipersegmente nötrofil, makro-ovalosit");
+  if(st.anemic&&st.thrombocytopenic) looks.push("şistosit");
+  if(st.highRet||st.highMCHC) looks.push("sferosit, polikromazi, ısırık hücresi");
+  if(st.thrombocytopenic) looks.push("trombosit kümelenmesi (psödo), dev trombosit");
+  if(st.leukocytosis||st.neutropenic||st.leukopenia) looks.push("blast, toksik granülasyon");
+  if(st.highLym) looks.push("atipik lenfosit");
+  document.getElementById("smHint").innerHTML = looks.length
+    ? "<b>CBC'ye göre bak:</b> "+looks.join(" · ")
+    : "Gördüğün morfolojiyi işaretle — ayırıcı tanı ve CBC ile birleşen patern aşağıda çıkar.";
+}
+
+function renderPatterns(rbcBand,wbcBand){
+  const el=document.getElementById("patt"); const out=[];
+  const st=clinState(rbcBand,wbcBand);
+  const anemic=st.anemic, neutropenic=st.neutropenic, thrombocytopenic=st.thrombocytopenic,
+        leukocytosis=st.leukocytosis, polycyt=st.polycyt, plt=st.plt;
+  const has=id=>smearSel.has(id);
+
+  const lowCount=[anemic,neutropenic,thrombocytopenic].filter(x=>x===true).length;
+  const known=[anemic,neutropenic,thrombocytopenic].filter(x=>x!==null&&x!==undefined).length;
+
+  if(anemic&&neutropenic&&thrombocytopenic){
+    out.push(`<div class="patt red"><span class="ttl">Pansitopeni — üç seri de düşük</span>Kemik iliği yetmezliği ya da infiltrasyonu ön planda: aplastik anemi, lösemi/infiltrasyon, megaloblastik anemi, HLH, hipersplenizm, ağır enfeksiyon. <b>Perifer yayması + retikülosit</b>; kemik iliği değerlendirmesi gündemde.</div>`);
+  } else if(lowCount===2){
+    const which=[anemic?"anemi":null,neutropenic?"nötropeni":null,thrombocytopenic?"trombositopeni":null].filter(Boolean).join(" + ");
+    out.push(`<div class="patt amber"><span class="ttl">Bisitopeni — ${which}</span>İki seri düşüklüğü tek seri sitopeniden farklı okunur; ortak bir ilik süreci ya da tüketim/sekestrasyonu düşün. <b>Perifer yayması + retikülosit</b>.</div>`);
+  }
+
+  if(anemic&&thrombocytopenic){
+    out.push(`<div class="patt red"><span class="ttl">Anemi + trombositopeni → mikroanjiyopatiyi dışla</span>HÜS / TTP / DİK akla gelmeli. <b>Perifere bak — şistosit?</b> Retikülosit, LDH, haptoglobin, indirekt bilirubin, koagülasyon (PT/aPTT/fibrinojen/D-dimer). Ateş + organomegali eşlik ediyorsa HLH de düşün.</div>`);
+  }
+  if(leukocytosis&&(anemic||thrombocytopenic)){
+    out.push(`<div class="patt amber"><span class="ttl">Lökositoz + sitopeni → lösemiyi dışla</span>Sitopeni ile birlikte lökositoz uyarıcıdır. <b>Perifer yayması (blast?)</b>, LDH, ürik asit; gerekiyorsa kemik iliği. Tümör lizis parametrelerini de gör.</div>`);
+  }
+  if(plt>450 && !anemic && !leukocytosis){
+    out.push(`<div class="patt note"><span class="ttl">İzole trombositoz</span>Çocukta ~%99 reaktif: enfeksiyon, demir eksikliği, inflamasyon, doku hasarı, aspleni. Ekstrem (≥1000) bile reaktifte tromboz/kanama riskini artırmaz. Kalıcı/açıklanamayan/semptomatik → hematoloji.</div>`);
+  }
+  if(polycyt){
+    out.push(`<div class="patt note"><span class="ttl">Yüksek Hb/Hct</span>Yenidoğanda santral venöz Hct > %65 → polisitemi; semptomatikse (letarji, beslenme güçlüğü, hipoglisemi) değerlendir. Kapiller örnek yüksek çıkabilir — santral doğrula.</div>`);
+  }
+
+  /* ---- yayma + CBC birleşimi ---- */
+  if(has("blast")||has("auer")){
+    out.push(`<div class="patt red"><span class="ttl">Blast / Auer çubuğu görüldü → akut lösemi</span>Acil hematoloji; perifer + kemik iliği, immünfenotipleme. LDH, ürik asit, tümör lizis parametreleri, koagülasyon (özellikle APL şüphesinde).</div>`);
+  }
+  if(has("sisto")){
+    if(anemic&&thrombocytopenic)
+      out.push(`<div class="patt red"><span class="ttl">Şistosit + anemi + trombositopeni → MAHA doğrulanıyor</span>HÜS / TTP / DİK. Koagülasyon (PT/aPTT/fibrinojen/D-dimer), LDH, haptoglobin, indirekt bilirubin, üre/kreatinin; TTP şüphesinde ADAMTS13. Klinikle (ateş, nörolojik, böbrek).</div>`);
+    else
+      out.push(`<div class="patt amber"><span class="ttl">Şistosit görüldü → fragmantasyon/mikroanjiyopati</span>Anemi ve trombositopeni eşlik ediyor mu bak; LDH, haptoglobin, retikülosit, koagülasyon.</div>`);
+  }
+  if(has("sfero")&&anemic){
+    out.push(`<div class="patt amber"><span class="ttl">Sferosit + anemi → HS vs otoimmün hemoliz</span>DAT/Coombs ayırır (pozitif → AIHA). Retikülosit, MCHC (sıklıkla yüksek), aile öyküsü, EMA testi / ozmotik frajilite. Yenidoğanda ABO uyuşmazlığı.</div>`);
+  }
+  if((has("target")||has("stipple"))&&st.micro){
+    out.push(`<div class="patt note"><span class="ttl">Mikrositoz + hedef hücre/bazofilik noktalanma → talasemi lehine</span>Demir eksikliğinden ayır: Mentzer, RDW, ferritin, Hb elektroforezi (HbA2/HbF). Bazofilik noktalanma belirginse kurşun düzeyi.</div>`);
+  }
+  if(has("hyperseg")&&st.macro){
+    out.push(`<div class="patt note"><span class="ttl">Makrositoz + hipersegmentasyon → megaloblastik doğrulanıyor</span>B12 ve folat düzeyi; gerekiyorsa metilmalonik asit/homosistein. Beslenme ve malabsorpsiyon sorgusu.</div>`);
+  }
+  if(has("bite")&&anemic){
+    out.push(`<div class="patt note"><span class="ttl">Isırık hücresi/Heinz + anemi → oksidatif hemoliz</span>G6PD eksikliği ön planda: G6PD düzeyi (atak sırasında normal çıkabilir, geç bak), tetikleyici ilaç/fava/enfeksiyon sorgusu.</div>`);
+  }
+  if(has("teardrop")&&has("nrbc")){
+    out.push(`<div class="patt amber"><span class="ttl">Gözyaşı + nRBC → lökoeritroblastik tablo</span>İlik infiltrasyonu / miyelofibrozis düşün. Perifer + kemik iliği; belirgin nRBC otomatik WBC'yi yükseltir, düzelt.</div>`);
+  }
+  if(has("clump")&&thrombocytopenic){
+    out.push(`<div class="patt note"><span class="ttl">Trombosit kümelenmesi + düşük sayım → psödotrombositopeni olası</span>EDTA artefaktı. Sitratlı (ya da heparinli) tüple tekrar say; gerçek trombositopeniyi dışlamadan tedavi kararı verme.</div>`);
+  }
+  if(has("howell")){
+    out.push(`<div class="patt note"><span class="ttl">Howell-Jolly cisimciği → aspleni/hipospleni</span>Fonksiyonel aspleni (orak hücre), cerrahi splenektomi, konjenital aspleni. Enfeksiyon riski — aşılama (kapsüllü bakteriler) ve profilaksi gündemde.</div>`);
+  }
+
+  if(!out.length){
+    el.innerHTML=`<div class="dempty">${known>=2?"Girilen serilerde ve işaretli yaymada belirgin patern yok.":"Birden fazla seri ya da periferik yayma bulgusu girildiğinde pansitopeni, mikroanjiyopati (şistosit), megaloblastik, hemoliz ve lösemi gibi birleşen paternler burada işaretlenir."}</div>`;
+    return;
+  }
+  el.innerHTML = out.join("") + `<div class="dsub" style="margin-top:9px">Bu katman <b>öğretici çerçeve ve hatırlatıcıdır</b> — tanı koymaz, tedavi ya da yatış eşiği vermez. Klinik ve perifer yaymasıyla birlikte yorumla.</div>`;
+}
+
+/* ===== kontroller ===== */
+document.getElementById("ageUnit").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");ageUnit=b.dataset.u;update();});
+document.getElementById("sex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");sex=b.dataset.s;update();});
+document.getElementById("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");wbcMode=b.dataset.m;update();});
+document.getElementById("age").addEventListener("input",update);
+document.getElementById("cord").addEventListener("change",e=>{isCord=e.target.checked;document.getElementById("age").disabled=isCord;update();});
+
+document.getElementById("foot").innerHTML='<b>Kaynak:</b> Eritrosit — Dallman, Rudolph Pediatrics 16. bs. Tablo A1.8 (ort + alt sınır; üst sınır ort+2SD ile hesaplanmış). Lökosit — Dallman, Rudolph 1977:1178. Trombosit/RDW — yaşdan bağımsız pediatrik referans; trombositopeni/trombositoz derecelendirmesi standart hematoloji.<hr>Seriler arası patern katmanı öğretici çerçevedir; tanı, tedavi ya da yatış kararı vermez. Kendi laboratuvarının aralıkları ve klinik bağlamla birlikte yorumla.';
+
+build(); renderSmearChips(); renderSmearDdx(); update();
+</script>
+</body>
+</html>
